@@ -30,6 +30,7 @@ import { usePaused } from "../player/nowPlaying";
 import type { Notify, Player } from "../player/usePlayer";
 import { useNavigation } from "../route";
 import { type LibraryView, loadLibraryView, saveLibraryView } from "../storage";
+import { SpotifyImport } from "./SpotifyImport";
 
 type Props = { player: Player; notify: Notify };
 
@@ -53,6 +54,7 @@ export function LibraryScreen({ player, notify }: Props) {
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<LibrarySort>("recent");
   const [view, setView] = useState<LibraryView>(loadLibraryView);
+  const [importing, setImporting] = useState(false);
   const shelves = arrangeLibrary(state.playlists, state.likes, sort, query);
   const now = Date.now();
 
@@ -110,11 +112,23 @@ export function LibraryScreen({ player, notify }: Props) {
     <>
       <div className="library-head">
         <h1 className="library-title">Library</h1>
-        <button type="button" className="white-pill" onClick={newPlaylist}>
-          <PlusIcon />
-          New playlist
-        </button>
+        <div className="library-actions">
+          <button
+            type="button"
+            className="chip-btn"
+            aria-expanded={importing}
+            onClick={() => setImporting(!importing)}
+          >
+            Import from Spotify
+          </button>
+          <button type="button" className="white-pill" onClick={newPlaylist}>
+            <PlusIcon />
+            New playlist
+          </button>
+        </div>
       </div>
+
+      {importing && <SpotifyImport notify={notify} onClose={() => setImporting(false)} />}
 
       {/* At phone width the sidebar is hidden: what only it led to is here. */}
       <nav className="library-more" aria-label="More in your library">

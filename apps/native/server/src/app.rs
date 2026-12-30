@@ -152,6 +152,7 @@ impl App {
 pub fn router(app: Shared, ui: PathBuf, token: Option<String>) -> Router {
     let api = library_routes::routes()
         .route("/search", get(search))
+        .route("/search/songs", get(search_songs))
         .route("/artist/{id}", get(artist))
         .route("/album/{id}", get(album))
         .route("/song/{id}", get(song))
@@ -236,6 +237,15 @@ async fn search(State(app): AppState, Query(asked): Query<Asked>) -> Answer<Sear
         return Err(Error::Refused(StatusCode::BAD_REQUEST, "Missing q".into()));
     }
     app.catalog.search(query).await.map(Json)
+}
+
+/// Songs alone, one request to YouTube: a Spotify import asks once for every song in the file.
+async fn search_songs(State(app): AppState, Query(asked): Query<Asked>) -> Answer<Vec<Track>> {
+    let query = asked.q.trim();
+    if query.is_empty() {
+        return Err(Error::Refused(StatusCode::BAD_REQUEST, "Missing q".into()));
+    }
+    app.catalog.search_songs(query).await.map(Json)
 }
 
 async fn artist(State(app): AppState, Path(id): Path<String>) -> Answer<Artist> {
@@ -539,6 +549,15 @@ mod tests {
         assert_eq!(found["songs"], json!([song(1, "A")]));
         assert_eq!(found["topArtist"], found["artists"][0]);
         assert_eq!(s.status(Method::GET, "/api/search?q=%20", Value::Null).await, 400);
+    }
+
+    #[tokio::test]
+    async fn songs_alone_are_searched_with_one_request() {
+        let s = app().await;
+        s.youtube.page("search", "EgWKAQIIAQ", page::search(vec![page::song_row(&song(1, "A"))]));
+        assert_eq!(s.get("/api/search/songs?q=mock%20song").await, json!([song(1, "A")]));
+        assert_eq!(s.youtube.tube().asked.len(), 1);
+        assert_eq!(s.status(Method::GET, "/api/search/songs?q=%20", Value::Null).await, 400);
     }
 
     #[tokio::test]

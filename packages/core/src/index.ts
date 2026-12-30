@@ -7,5 +7,6 @@ export * from "./lyrics";
 export * from "./queue";
 export * from "./recommend";
 export * from "./remote";
+export * from "./spotify";
 export * from "./stats";
 export * from "./types";
