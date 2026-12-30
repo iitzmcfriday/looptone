@@ -1720,6 +1720,13 @@ p {
   gap: 16px;
 }
 
+.library-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
 .library-title {
   font-size: 32px;
   font-weight: 800;
@@ -2767,6 +2774,36 @@ p {
   gap: 8px;
   font-size: 15px;
   font-weight: 700;
+}
+
+.spotify-pick {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.spotify-songs {
+  max-height: 320px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+  font-size: 14px;
+}
+
+.spotify-songs li {
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.spotify-songs label {
+  display: flex;
+  gap: 10px;
+}
+
+.spotify-songs input {
+  flex: none;
 }
 
 .pink-btn,

@@ -79,7 +79,7 @@ export const bareTitle = (title: string): string =>
   (title.replace(/[([【][^)\]】]*[)\]】]/g, " ").split("|")[0] ?? "").replace(/\s+/g, " ").trim();
 
 /** A song's title without brackets or a " - Remastered" style ending. */
-const coreTitle = (title: string): string => bareTitle(title).split(" - ")[0] ?? "";
+export const coreTitle = (title: string): string => bareTitle(title).split(" - ")[0] ?? "";
 
 /** An artist as YouTube names a channel: "Mock Artist - Topic" and "MockArtistVEVO" are "Mock Artist". */
 export const bareArtist = (name: string): string =>
